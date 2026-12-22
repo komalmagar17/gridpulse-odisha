@@ -7,6 +7,7 @@ import { ImpactView } from './components/ImpactView';
 import { PlannerView } from './components/PlannerView';
 import { SecurityView } from './components/SecurityView';
 import { Stage2View } from './components/Stage2View';
+import { COPY, type Lang } from './i18n';
 import type { MetaResponse, User } from './types';
 
 type Tab = 'planner' | 'backtest' | 'stage2' | 'data' | 'impact' | 'security';
@@ -35,14 +36,8 @@ const THEMES: Array<{ id: ThemeId; label: string }> = [
   { id: 'forest', label: 'Sage' },
   { id: 'honey', label: 'Honey' },
   { id: 'daylight', label: 'Crisp' },
-  { id: 'midnight', label: 'Midnight' },
-  { id: 'night', label: 'Charcoal' },
-];
-
-const HERO_TAGLINES = [
-  '100% Local CPU ML · Zero Third-Party AI APIs',
-  'Risk × Impact Ranking · 1-in-5 Exploration',
-  'Human-Approved Visits · SHA-256 Audit Chain',
+  { id: 'midnight', label: 'Night (Midnight)' },
+  { id: 'night', label: 'Dark (Charcoal)' },
 ];
 
 export default function App() {
@@ -52,13 +47,23 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('planner');
   const [showPassword, setShowPassword] = useState(false);
   const [taglineIdx, setTaglineIdx] = useState(0);
+  const [lang, setLang] = useState<Lang>(() => {
+    const saved = window.localStorage.getItem('gridpulse_lang');
+    return saved === 'or' ? 'or' : 'en';
+  });
+
+  useEffect(() => {
+    window.localStorage.setItem('gridpulse_lang', lang);
+  }, [lang]);
+
+  const t = COPY[lang];
 
   useEffect(() => {
     const id = window.setInterval(() => {
-      setTaglineIdx((i) => (i + 1) % HERO_TAGLINES.length);
+      setTaglineIdx((i) => (i + 1) % t.taglines.length);
     }, 3400);
     return () => window.clearInterval(id);
-  }, []);
+  }, [t.taglines.length]);
   const [theme, setTheme] = useState<ThemeId>(() => {
     const saved = window.localStorage.getItem('gridpulse_theme') as ThemeId | null;
     return saved && THEMES.some((t) => t.id === saved) ? saved : 'odisha';
@@ -133,47 +138,37 @@ export default function App() {
         <CustomCursor />
         <div className="auth-hero">
           <div>
-            <div className="eyebrow">Odisha Energy Innovation Hackathon 2027 · Problem 4</div>
+            <div className="eyebrow">{t.eyebrow}</div>
             <h1 className="reveal">
-              Predictive maintenance for{' '}
-              <span className="hero-headline-accent">Odisha&apos;s distribution transformers</span>
+              {t.heroTitleA}{' '}
+              <span className="hero-headline-accent">{t.heroTitleB}</span>
             </h1>
             <div style={{ minHeight: 22, marginBottom: 10 }}>
-              <span key={taglineIdx} className="animated-tagline">
-                {HERO_TAGLINES[taglineIdx]}
+              <span key={`${lang}-${taglineIdx}`} className="animated-tagline">
+                {t.taglines[taglineIdx]}
               </span>
             </div>
-            <p className="reveal reveal-delay-1">
-              A weekly planner that tells power engineers which transformers to inspect first —
-              and gets smarter after every inspection. Built 100% free with local CPU ML and
-              defense-in-depth security.
-            </p>
+            <p className="reveal reveal-delay-1">{t.heroDesc}</p>
             <div className="hero-points reveal reveal-delay-2">
               <div className="hero-point">
                 <div className="hero-point-num">1</div>
                 <div>
-                  <strong>Risk × Consumers Affected</strong>
-                  <div style={{ fontSize: '0.86rem', color: '#cbd8ee' }}>
-                    Gradient-boosted scoring weighted by people impacted, with plain-English reasons.
-                  </div>
+                  <strong>{t.p1Title}</strong>
+                  <div style={{ fontSize: '0.86rem', color: '#cbd8ee' }}>{t.p1Desc}</div>
                 </div>
               </div>
               <div className="hero-point">
                 <div className="hero-point-num">2</div>
                 <div>
-                  <strong>1-in-5 Blind-Spot Exploration</strong>
-                  <div style={{ fontSize: '0.86rem', color: '#cbd8ee' }}>
-                    Reserves ~20% of weekly visits for little-known rural units to self-correct.
-                  </div>
+                  <strong>{t.p2Title}</strong>
+                  <div style={{ fontSize: '0.86rem', color: '#cbd8ee' }}>{t.p2Desc}</div>
                 </div>
               </div>
               <div className="hero-point">
                 <div className="hero-point-num">3</div>
                 <div>
-                  <strong>Masked Data &amp; Verified Security</strong>
-                  <div style={{ fontSize: '0.86rem', color: '#cbd8ee' }}>
-                    scrypt auth, HttpOnly Strict cookies, PII upload guard, and SHA-256 audit log.
-                  </div>
+                  <strong>{t.p3Title}</strong>
+                  <div style={{ fontSize: '0.86rem', color: '#cbd8ee' }}>{t.p3Desc}</div>
                 </div>
               </div>
             </div>
@@ -184,30 +179,38 @@ export default function App() {
         </div>
 
         <div className="auth-panel">
-          <div className="auth-theme-corner">
+          <div className="auth-theme-corner" style={{ display: 'flex', gap: 6 }}>
+            <button
+              type="button"
+              className="lang-toggle lang-toggle-light"
+              onClick={() => setLang((l) => (l === 'en' ? 'or' : 'en'))}
+              title="Switch language between English and Odia"
+            >
+              {lang === 'en' ? 'ଓଡ଼ିଆ' : 'EN'}
+            </button>
             <select
               aria-label="Color theme"
               className="theme-select theme-select-light"
               value={theme}
               onChange={(e) => setTheme(e.target.value as ThemeId)}
             >
-              {THEMES.map((t) => (
-                <option key={t.id} value={t.id}>
-                  Theme: {t.label}
+              {THEMES.map((th) => (
+                <option key={th.id} value={th.id}>
+                  Theme: {th.label}
                 </option>
               ))}
             </select>
           </div>
           <div className="auth-card">
-            <div className="eyebrow">Local Engineer Portal</div>
-            <h2>Sign in to GridPulse</h2>
-            <p className="auth-sub">Authenticated via salted scrypt + HttpOnly Strict cookie</p>
+            <div className="eyebrow">{t.portalEyebrow}</div>
+            <h2>{t.signInTitle}</h2>
+            <p className="auth-sub">{t.signInSub}</p>
 
             {loginError && <div className="alert alert-error">{loginError}</div>}
 
             <form onSubmit={handleLogin}>
               <div className="field">
-                <label htmlFor="login-user">Username</label>
+                <label htmlFor="login-user">{t.username}</label>
                 <input
                   id="login-user"
                   type="text"
@@ -218,7 +221,7 @@ export default function App() {
                 />
               </div>
               <div className="field">
-                <label htmlFor="login-pass">Password</label>
+                <label htmlFor="login-pass">{t.password}</label>
                 <div style={{ display: 'flex', gap: 6 }}>
                   <input
                     id="login-pass"
@@ -234,7 +237,7 @@ export default function App() {
                     className="btn btn-outline btn-sm"
                     onClick={() => setShowPassword((s) => !s)}
                   >
-                    {showPassword ? 'Hide' : 'Show'}
+                    {showPassword ? t.hide : t.show}
                   </button>
                 </div>
               </div>
@@ -244,7 +247,7 @@ export default function App() {
                 style={{ width: '100%', padding: '10px 14px' }}
                 disabled={loggingIn}
               >
-                {loggingIn ? 'Verifying...' : 'Sign In Securely'}
+                {loggingIn ? t.signingIn : t.signInBtn}
               </button>
             </form>
 
@@ -275,7 +278,7 @@ export default function App() {
           <div className="brand-mark">GP</div>
           <div>
             <div className="brand-title">GridPulse Odisha</div>
-            <div className="brand-sub">Team void Crack() · Predictive Maintenance</div>
+            <div className="brand-sub">{t.brandSub}</div>
           </div>
         </div>
 
@@ -284,57 +287,65 @@ export default function App() {
             className={`nav-tab ${tab === 'planner' ? 'active' : ''}`}
             onClick={() => setTab('planner')}
           >
-            Weekly Planner
+            {t.tabs.planner}
           </button>
           <button
             className={`nav-tab ${tab === 'backtest' ? 'active' : ''}`}
             onClick={() => setTab('backtest')}
           >
-            Backtest &amp; Replay
+            {t.tabs.backtest}
           </button>
           <button
             className={`nav-tab ${tab === 'stage2' ? 'active' : ''}`}
             onClick={() => setTab('stage2')}
           >
-            Stage 2 Rubric
+            {t.tabs.stage2}
           </button>
           <button
             className={`nav-tab ${tab === 'data' ? 'active' : ''}`}
             onClick={() => setTab('data')}
           >
-            Data &amp; Assets
+            {t.tabs.data}
           </button>
           <button
             className={`nav-tab ${tab === 'impact' ? 'active' : ''}`}
             onClick={() => setTab('impact')}
           >
-            Impact
+            {t.tabs.impact}
           </button>
           <button
             className={`nav-tab ${tab === 'security' ? 'active' : ''}`}
             onClick={() => setTab('security')}
           >
-            Security &amp; Audit
+            {t.tabs.security}
           </button>
         </nav>
 
         <div className="user-area">
+          <button
+            type="button"
+            className="lang-toggle"
+            onClick={() => setLang((l) => (l === 'en' ? 'or' : 'en'))}
+            title="Switch language between English and Odia"
+          >
+            {lang === 'en' ? 'ଓଡ଼ିଆ' : 'EN'}
+          </button>
           <select
             aria-label="Color theme"
             className="theme-select"
             value={theme}
             onChange={(e) => setTheme(e.target.value as ThemeId)}
           >
-            {THEMES.map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.label}
+            {THEMES.map((th) => (
+              <option key={th.id} value={th.id}>
+                {th.label}
               </option>
             ))}
           </select>
           <span style={{ fontSize: '0.82rem' }}>{user.displayName}</span>
           <span className={`role-pill ${user.role}`}>{user.role}</span>
           <button className="btn btn-ghost-light btn-sm" onClick={handleLogout}>
-            Sign out
+            {t.signOut}
           </button>
         </div>
       </header>
@@ -359,10 +370,7 @@ export default function App() {
         </div>
       </main>
 
-      <footer className="app-footer">
-        Odisha Energy Innovation Hackathon 2027 · Stage 2 Prototype · 100% Free Local CPU Stack ·
-        Masked Data Only (Zero PII) · Human-Approved Maintenance Plans
-      </footer>
+      <footer className="app-footer">{t.footer}</footer>
     </div>
   );
 }

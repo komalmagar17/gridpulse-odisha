@@ -1058,37 +1058,73 @@ tr:hover td {
   z-index: 9999;
 }
 
-.cursor-bubbles {
+.cursor-chakra-shadow {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 30px;
+  height: 30px;
+  margin-left: -15px;
+  margin-top: -15px;
+  color: var(--accent);
   pointer-events: none;
-  overflow: hidden;
+  transform: translate3d(-100px, -100px, 0);
+  transition: opacity 0.22s ease;
+  filter: blur(0.4px);
 }
 
-.cursor-bubble {
-  position: fixed;
-  border-radius: 999px;
-  border: 1.5px solid var(--accent);
-  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.72), transparent 65%);
-  box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.45);
-  transform: translate(-50%, -50%) scale(0.4);
-  pointer-events: none;
-  animation: bubbleFloat 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+/* Smooth hover polish on buttons, nav tabs, and KPI cards */
+.btn, .nav-tab, .kpi-card {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.18s ease, background 0.15s ease, color 0.15s ease;
 }
 
-@keyframes bubbleFloat {
-  0% {
-    opacity: 0.9;
-    transform: translate(-50%, -50%) scale(0.45);
-  }
-  55% {
-    opacity: 0.65;
-    transform: translate(calc(-50% + var(--dx) * 0.65), calc(-50% + var(--dy) * 0.65)) scale(1.08);
-  }
-  100% {
-    opacity: 0;
-    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.45);
-  }
+.btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+}
+
+.kpi-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.08);
+}
+
+.nav-tab {
+  position: relative;
+}
+
+.nav-tab::after {
+  content: '';
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: 2px;
+  height: 2px;
+  background: var(--accent);
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.nav-tab:hover::after,
+.nav-tab.active::after {
+  transform: scaleX(1);
+}
+
+.lang-toggle {
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  border-radius: var(--radius-sm);
+  padding: 5px 9px;
+  font-size: 0.76rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lang-toggle-light {
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--border);
 }
 
 .cursor-konark {

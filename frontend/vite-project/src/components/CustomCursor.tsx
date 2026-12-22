@@ -1,12 +1,19 @@
 import { useEffect, useRef, useState } from 'react';
 
+interface TrailPoint {
+  x: number;
+  y: number;
+}
+
 /**
- * Lightweight custom pointer cursor for fine-pointer desktop devices.
- * Automatically disabled on touch devices and respects prefers-reduced-motion.
+ * Custom drafting-reticle cursor with a subtle fading energy ribbon trail.
+ * Morphs into corner brackets over interactive targets and emits a click ripple.
+ * Disabled on touch devices and respects prefers-reduced-motion.
  */
 export function CustomCursor() {
-  const dotRef = useRef<HTMLDivElement>(null);
-  const ringRef = useRef<HTMLDivElement>(null);
+  const reticleRef = useRef<HTMLDivElement>(null);
+  const pathRef = useRef<SVGPathElement>(null);
+  const rippleRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
 
   useEffect(() => {
@@ -15,42 +22,71 @@ export function CustomCursor() {
     if (!finePointer || reduced) return;
     setEnabled(true);
 
-    let mouseX = window.innerWidth / 2;
-    let mouseY = window.innerHeight / 2;
-    let ringX = mouseX;
-    let ringY = mouseY;
+    let mx = window.innerWidth / 2;
+    let my = window.innerHeight / 2;
+    let rx = mx;
+    let ry = my;
+    let angle = 0;
     let rafId = 0;
+    const trail: TrailPoint[] = Array.from({ length: 10 }, () => ({ x: mx, y: my }));
 
     const onMove = (e: MouseEvent) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${mouseX}px, ${mouseY}px, 0)`;
+      const dx = e.clientX - mx;
+      const dy = e.clientY - my;
+      if (Math.hypot(dx, dy) > 1.5) {
+        angle = Math.atan2(dy, dx) * (180 / Math.PI) * 0.12;
       }
+      mx = e.clientX;
+      my = e.clientY;
+
       const target = e.target as HTMLElement | null;
       const interactive = Boolean(
         target?.closest('a, button, input, select, textarea, [role="button"], .nav-tab')
       );
-      ringRef.current?.classList.toggle('is-hovering', interactive);
+      reticleRef.current?.classList.toggle('is-locked', interactive);
     };
 
-    const onDown = () => ringRef.current?.classList.add('is-pressed');
-    const onUp = () => ringRef.current?.classList.remove('is-pressed');
-    const onLeave = () => {
-      if (dotRef.current) dotRef.current.style.opacity = '0';
-      if (ringRef.current) ringRef.current.style.opacity = '0';
+    const onDown = (e: MouseEvent) => {
+      reticleRef.current?.classList.add('is-pressed');
+      if (rippleRef.current) {
+        rippleRef.current.style.left = `${e.clientX}px`;
+        rippleRef.current.style.top = `${e.clientY}px`;
+        rippleRef.current.classList.remove('pop');
+        void rippleRef.current.offsetWidth;
+        rippleRef.current.classList.add('pop');
+      }
     };
+
+    const onUp = () => reticleRef.current?.classList.remove('is-pressed');
+
+    const onLeave = () => {
+      if (reticleRef.current) reticleRef.current.style.opacity = '0';
+      if (pathRef.current) pathRef.current.style.opacity = '0';
+    };
+
     const onEnter = () => {
-      if (dotRef.current) dotRef.current.style.opacity = '1';
-      if (ringRef.current) ringRef.current.style.opacity = '1';
+      if (reticleRef.current) reticleRef.current.style.opacity = '1';
+      if (pathRef.current) pathRef.current.style.opacity = '0.55';
     };
 
     const loop = () => {
-      ringX += (mouseX - ringX) * 0.16;
-      ringY += (mouseY - ringY) * 0.16;
-      if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${ringX}px, ${ringY}px, 0)`;
+      rx += (mx - rx) * 0.24;
+      ry += (my - ry) * 0.24;
+      angle *= 0.88;
+
+      if (reticleRef.current) {
+        reticleRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) rotate(${angle.toFixed(1)}deg)`;
       }
+
+      trail.unshift({ x: rx, y: ry });
+      trail.pop();
+      if (pathRef.current) {
+        const d = trail
+          .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
+          .join(' ');
+        pathRef.current.setAttribute('d', d);
+      }
+
       rafId = window.requestAnimationFrame(loop);
     };
 
@@ -75,8 +111,18 @@ export function CustomCursor() {
 
   return (
     <div className="cursor-layer" aria-hidden="true">
-      <div ref={ringRef} className="cursor-ring" />
-      <div ref={dotRef} className="cursor-dot" />
+      <svg className="cursor-trail-svg" width="100%" height="100%">
+        <path ref={pathRef} className="cursor-ribbon" fill="none" />
+      </svg>
+      <div ref={rippleRef} className="cursor-ripple" />
+      <div ref={reticleRef} className="cursor-reticle">
+        <span className="cr-corner cr-tl" />
+        <span className="cr-corner cr-tr" />
+        <span className="cr-corner cr-bl" />
+        <span className="cr-corner cr-br" />
+        <span className="cr-axis cr-h" />
+        <span className="cr-axis cr-v" />
+      </div>
     </div>
   );
 }

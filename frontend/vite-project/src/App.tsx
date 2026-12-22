@@ -10,13 +10,33 @@ import { Stage2View } from './components/Stage2View';
 import type { MetaResponse, User } from './types';
 
 type Tab = 'planner' | 'backtest' | 'stage2' | 'data' | 'impact' | 'security';
-type ThemeId = 'odisha' | 'forest' | 'night' | 'daylight';
+type ThemeId =
+  | 'odisha'
+  | 'matcha'
+  | 'espresso'
+  | 'lavender'
+  | 'coastal'
+  | 'terracotta'
+  | 'sakura'
+  | 'forest'
+  | 'midnight'
+  | 'night'
+  | 'honey'
+  | 'daylight';
 
 const THEMES: Array<{ id: ThemeId; label: string }> = [
   { id: 'odisha', label: 'Paper' },
+  { id: 'matcha', label: 'Matcha' },
+  { id: 'espresso', label: 'Espresso' },
+  { id: 'lavender', label: 'Lavender' },
+  { id: 'coastal', label: 'Coastal' },
+  { id: 'terracotta', label: 'Terracotta' },
+  { id: 'sakura', label: 'Sakura' },
   { id: 'forest', label: 'Sage' },
-  { id: 'night', label: 'Night' },
+  { id: 'honey', label: 'Honey' },
   { id: 'daylight', label: 'Crisp' },
+  { id: 'midnight', label: 'Midnight' },
+  { id: 'night', label: 'Charcoal' },
 ];
 
 const HERO_TAGLINES = [

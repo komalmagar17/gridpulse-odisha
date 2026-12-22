@@ -1,21 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
 
-interface TrailPoint {
-  x: number;
-  y: number;
-}
-
 const MAJOR_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
 const MINOR_ANGLES = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5];
 
 /**
- * Custom Konark Sun Temple Wheel cursor with alternating major/minor spokes,
- * central lotus hub, subtle trailing ribbon, and click ripple.
+ * Custom Konark Sun Temple Wheel cursor with floating bubble trail and click ripple.
  * Disabled on touch devices and respects prefers-reduced-motion.
  */
 export function CustomCursor() {
   const wheelWrapRef = useRef<HTMLDivElement>(null);
-  const pathRef = useRef<SVGPathElement>(null);
+  const bubbleLayerRef = useRef<HTMLDivElement>(null);
   const rippleRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
 
@@ -31,14 +25,42 @@ export function CustomCursor() {
     let ry = my;
     let spin = 0;
     let speedBoost = 0;
+    let lastBubbleAt = 0;
     let rafId = 0;
-    const trail: TrailPoint[] = Array.from({ length: 9 }, () => ({ x: mx, y: my }));
+
+    const spawnBubble = (x: number, y: number, burst = false) => {
+      const layer = bubbleLayerRef.current;
+      if (!layer) return;
+      const b = document.createElement('span');
+      const size = burst ? 8 + Math.random() * 14 : 6 + Math.random() * 11;
+      const driftX = (Math.random() - 0.5) * (burst ? 48 : 26);
+      const driftY = -(14 + Math.random() * (burst ? 38 : 26));
+      b.className = 'cursor-bubble';
+      b.style.width = `${size.toFixed(1)}px`;
+      b.style.height = `${size.toFixed(1)}px`;
+      b.style.left = `${x.toFixed(1)}px`;
+      b.style.top = `${y.toFixed(1)}px`;
+      b.style.setProperty('--dx', `${driftX.toFixed(1)}px`);
+      b.style.setProperty('--dy', `${driftY.toFixed(1)}px`);
+      layer.appendChild(b);
+      b.addEventListener('animationend', () => b.remove(), { once: true });
+      // Hard safety cap so DOM stays light
+      if (layer.childElementCount > 45) {
+        layer.firstElementChild?.remove();
+      }
+    };
 
     const onMove = (e: MouseEvent) => {
       const dist = Math.hypot(e.clientX - mx, e.clientY - my);
       speedBoost = Math.min(4.2, speedBoost + dist * 0.035);
       mx = e.clientX;
       my = e.clientY;
+
+      const now = performance.now();
+      if (dist > 3 && now - lastBubbleAt > 42) {
+        lastBubbleAt = now;
+        spawnBubble(mx + (Math.random() - 0.5) * 10, my + (Math.random() - 0.5) * 10);
+      }
 
       const target = e.target as HTMLElement | null;
       const interactive = Boolean(
@@ -50,6 +72,9 @@ export function CustomCursor() {
     const onDown = (e: MouseEvent) => {
       speedBoost = Math.min(6, speedBoost + 3);
       wheelWrapRef.current?.classList.add('is-pressed');
+      for (let i = 0; i < 5; i++) {
+        spawnBubble(e.clientX, e.clientY, true);
+      }
       if (rippleRef.current) {
         rippleRef.current.style.left = `${e.clientX}px`;
         rippleRef.current.style.top = `${e.clientY}px`;
@@ -60,15 +85,11 @@ export function CustomCursor() {
     };
 
     const onUp = () => wheelWrapRef.current?.classList.remove('is-pressed');
-
     const onLeave = () => {
       if (wheelWrapRef.current) wheelWrapRef.current.style.opacity = '0';
-      if (pathRef.current) pathRef.current.style.opacity = '0';
     };
-
     const onEnter = () => {
       if (wheelWrapRef.current) wheelWrapRef.current.style.opacity = '1';
-      if (pathRef.current) pathRef.current.style.opacity = '0.45';
     };
 
     const loop = () => {
@@ -80,16 +101,6 @@ export function CustomCursor() {
       if (wheelWrapRef.current) {
         wheelWrapRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) rotate(${spin.toFixed(1)}deg)`;
       }
-
-      trail.unshift({ x: rx, y: ry });
-      trail.pop();
-      if (pathRef.current) {
-        const d = trail
-          .map((pt, i) => `${i === 0 ? 'M' : 'L'} ${pt.x.toFixed(1)} ${pt.y.toFixed(1)}`)
-          .join(' ');
-        pathRef.current.setAttribute('d', d);
-      }
-
       rafId = window.requestAnimationFrame(loop);
     };
 
@@ -114,9 +125,7 @@ export function CustomCursor() {
 
   return (
     <div className="cursor-layer" aria-hidden="true">
-      <svg className="cursor-trail-svg" width="100%" height="100%">
-        <path ref={pathRef} className="cursor-ribbon" fill="none" />
-      </svg>
+      <div ref={bubbleLayerRef} className="cursor-bubbles" />
       <div ref={rippleRef} className="cursor-ripple" />
       <div ref={wheelWrapRef} className="cursor-konark">
         <svg viewBox="0 0 64 64" width="100%" height="100%">

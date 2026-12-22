@@ -1058,19 +1058,37 @@ tr:hover td {
   z-index: 9999;
 }
 
-.cursor-trail-svg {
+.cursor-bubbles {
   position: fixed;
   inset: 0;
   pointer-events: none;
+  overflow: hidden;
 }
 
-.cursor-ribbon {
-  stroke: var(--accent);
-  stroke-width: 1.5;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-  opacity: 0.48;
-  transition: opacity 0.2s ease;
+.cursor-bubble {
+  position: fixed;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  background: radial-gradient(circle at 32% 30%, rgba(255, 255, 255, 0.72), transparent 65%);
+  box-shadow: inset 0 0 6px rgba(255, 255, 255, 0.45);
+  transform: translate(-50%, -50%) scale(0.4);
+  pointer-events: none;
+  animation: bubbleFloat 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes bubbleFloat {
+  0% {
+    opacity: 0.9;
+    transform: translate(-50%, -50%) scale(0.45);
+  }
+  55% {
+    opacity: 0.65;
+    transform: translate(calc(-50% + var(--dx) * 0.65), calc(-50% + var(--dy) * 0.65)) scale(1.08);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(1.45);
+  }
 }
 
 .cursor-konark {
@@ -1156,16 +1174,88 @@ tr:hover td {
 }
 
 .tab-stage {
-  animation: textRevealUp 0.32s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: textRevealUp 0.36s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Automatic lively entrance animations across page headings, labels & KPI values */
+.page-header .eyebrow {
+  animation: textSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.page-header h1 {
+  animation: textRevealUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.05s both;
+}
+
+.page-header p {
+  animation: textRevealUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s both;
+}
+
+.kpi-card {
+  animation: textRevealUp 0.48s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.kpi-card:nth-child(2) { animation-delay: 0.06s; }
+.kpi-card:nth-child(3) { animation-delay: 0.12s; }
+.kpi-card:nth-child(4) { animation-delay: 0.18s; }
+.kpi-card:nth-child(5) { animation-delay: 0.24s; }
+
+.kpi-value {
+  animation: valuePop 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.14s both;
+}
+
+.card-title > span:first-child {
+  position: relative;
+  display: inline-block;
+  animation: textSlideIn 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes textSlideIn {
+  from {
+    opacity: 0;
+    transform: translateX(-14px);
+    letter-spacing: 0.14em;
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+@keyframes valuePop {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 
 .animated-tagline {
   display: inline-block;
   color: #fbbf24;
   font-weight: 700;
-  font-size: 0.78rem;
+  font-size: 0.8rem;
   letter-spacing: 0.04em;
-  animation: tickerFade 3.4s ease-in-out both;
+  border-right: 2px solid #fbbf24;
+  padding-right: 5px;
+  white-space: nowrap;
+  overflow: hidden;
+  animation:
+    typingReveal 1.3s steps(36, end) both,
+    caretBlink 0.7s step-end infinite,
+    tickerFade 3.4s ease-in-out both;
+}
+
+@keyframes typingReveal {
+  from { max-width: 0; }
+  to { max-width: 520px; }
+}
+
+@keyframes caretBlink {
+  0%, 100% { border-color: #fbbf24; }
+  50% { border-color: transparent; }
 }
 
 .hero-headline-accent {
@@ -1182,7 +1272,8 @@ tr:hover td {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .reveal, .reveal-delay-1, .reveal-delay-2, .tab-stage, .animated-tagline, .hero-headline-accent {
+  .reveal, .reveal-delay-1, .reveal-delay-2, .tab-stage, .animated-tagline, .hero-headline-accent,
+  .page-header .eyebrow, .page-header h1, .page-header p, .kpi-card, .kpi-value, .card-title > span:first-child {
     animation: none !important;
   }
 }

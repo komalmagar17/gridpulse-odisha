@@ -40,6 +40,8 @@ const THEMES: Array<{ id: ThemeId; label: string }> = [
   { id: 'night', label: 'Dark (Charcoal)' },
 ];
 
+const DARK_THEMES: Set<ThemeId> = new Set(['midnight', 'night']);
+
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
@@ -47,6 +49,14 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('planner');
   const [showPassword, setShowPassword] = useState(false);
   const [taglineIdx, setTaglineIdx] = useState(0);
+  const [lastLightTheme, setLastLightTheme] = useState<ThemeId>(() => {
+    const saved = window.localStorage.getItem('gridpulse_last_light') as ThemeId | null;
+    return saved && !DARK_THEMES.has(saved) && THEMES.some((t) => t.id === saved) ? saved : 'odisha';
+  });
+  const [lastDarkTheme, setLastDarkTheme] = useState<ThemeId>(() => {
+    const saved = window.localStorage.getItem('gridpulse_last_dark') as ThemeId | null;
+    return saved && DARK_THEMES.has(saved) ? saved : 'night';
+  });
   const [lang, setLang] = useState<Lang>(() => {
     const saved = window.localStorage.getItem('gridpulse_lang');
     return saved === 'or' || saved === 'hi' ? saved : 'en';
@@ -72,7 +82,17 @@ export default function App() {
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
     window.localStorage.setItem('gridpulse_theme', theme);
+    if (DARK_THEMES.has(theme)) {
+      setLastDarkTheme(theme);
+      window.localStorage.setItem('gridpulse_last_dark', theme);
+    } else {
+      setLastLightTheme(theme);
+      window.localStorage.setItem('gridpulse_last_light', theme);
+    }
   }, [theme]);
+
+  const isDarkMode = DARK_THEMES.has(theme);
+  const toggleDarkLight = () => setTheme(isDarkMode ? lastLightTheme : lastDarkTheme);
 
   // Login form state
   const [username, setUsername] = useState('engineer');
@@ -192,6 +212,14 @@ export default function App() {
                 </option>
               ))}
             </select>
+            <button
+              type="button"
+              className="lang-toggle lang-toggle-light"
+              onClick={toggleDarkLight}
+              title={isDarkMode ? 'Switch to Light mode' : 'Switch to Dark mode'}
+            >
+              {isDarkMode ? 'Light' : 'Dark'}
+            </button>
             <select
               aria-label="Color theme"
               className="theme-select theme-select-light"
@@ -338,6 +366,14 @@ export default function App() {
               </option>
             ))}
           </select>
+          <button
+            type="button"
+            className="lang-toggle"
+            onClick={toggleDarkLight}
+            title={isDarkMode ? 'Switch to Light mode' : 'Switch to Dark mode'}
+          >
+            {isDarkMode ? 'Light' : 'Dark'}
+          </button>
           <select
             aria-label="Color theme"
             className="theme-select"

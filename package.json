@@ -1,0 +1,14 @@
+{
+  "name": "paniit-odisha-gridpulse",
+  "version": "1.0.0",
+  "description": "Free, secure predictive maintenance planner for distribution transformers (Odisha Energy Innovation Hackathon 2027)",
+  "scripts": {
+    "server": "node backend/server.js",
+    "dev:frontend": "npm --prefix frontend/vite-project run dev",
+    "build": "npm --prefix frontend/vite-project run build",
+    "start": "npm run build && node backend/server.js"
+  },
+  "keywords": ["odisha", "transformers", "predictive-maintenance", "hackathon"],
+  "license": "ISC",
+  "type": "commonjs"
+}

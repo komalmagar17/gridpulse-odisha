@@ -1,16 +1,11 @@
 # GridPulse Odisha — Technical Note
-
 **Team:** `void Crack()` · Komal Magar, VSSUT Burla  
 **Hackathon:** Odisha Energy Innovation Hackathon 2027 · Stage 2 Submission  
 **Problem Statement:** 4 · Predictive Maintenance of Distribution Transformers  
 **Repository:** `https://github.com/komalmagar17/gridpulse-odisha` (code only, no challenge data)
 
----
-
-## 1. What We Built and Why
-
+ 1. What We Built and Why
 Distribution transformers fail without much warning, and repair crews have limited time to cover spread-out feeders across Odisha. Instead of checking the oldest transformers first, **GridPulse Odisha** gives maintenance engineers one ranked list each week.
-
 Each unit in the weekly list shows:
 - a failure risk score from a local gradient-boosted model,
 - a priority score weighted by how many consumers would lose power,
@@ -19,12 +14,8 @@ Each unit in the weekly list shows:
 - engineer controls to **Approve**, **Skip**, **Flag** a questionable prediction, or **Log Visit** (which updates the history and retrains the model immediately).
 
 The tool only suggests. A human engineer approves every visit.
-
----
-
 ## 2. Data Inventory and Honest Join Audit
-
-All challenge files were kept strictly on a local git-ignored folder (`backend/data/raw/`). Zero raw rows, CSVs, or Parquet files are committed to GitHub.
+All official Problem 4 dataset files **provided by the hackathon organisers** were kept strictly in a local git-ignored folder (`backend/data/raw/`). Zero raw rows, CSVs, or Parquet files are committed to GitHub. (A separate synthetic 26-week placeholder dataset is included in `backend/ml/dataGenerator.js` only so the Weekly Planner demo still boots on a clean clone without challenge data.)
 
 | Table | Rows | Unique Keys | Role |
 | --- | ---: | ---: | --- |
@@ -38,11 +29,7 @@ All challenge files were kept strictly on a local git-ignored folder (`backend/d
 1. **`dt_master` ↔ `dt_peak_loading_2026_05` join:** Joined on `dt_loading_key`. **1,029** master keys match loading records; **118** unique master keys have no May 2026 loading. Four pairs of transformers share a `dt_loading_key` because of a masking collision in the source data. Loading bands across the 12,385 readings are: **1,034 Overloaded**, **7,372 Optimally Loaded**, and **3,979 Under Loaded**.
 2. **`maintenance_notifications` cannot be joined to `dt_master`:** Notifications carry `dt_maint_id`, which comes from a different hash scheme than `dt_id`. We do **not** invent a fake join between them. We model the **329 `dt_maint_id` candidates** directly from their maintenance history, work notes, and location text, while keeping the May 2026 `dt_loading_key` overload view as a separate fleet monitoring table.
 3. **Thin failure counts:** Only 237 breakdown/corrective notifications exist across the entire dataset (and the hidden June–September 2026 window contains 21 such notifications across 14 candidate transformers). There are no oil, temperature, weather, or outage-impact columns in the supplied tables.
-
----
-
 ## 3. Model Design and Validation
-
 ### Model choice
 We wrote a lightweight binary **Gradient Boosted Trees** classifier in pure JavaScript (`backend/ml/gbm.js`):
 - Logistic loss with mild positive-class weighting for rare failures

@@ -32,7 +32,7 @@
 - *Show:* Drag the **Replay Slider** left to right so judges see the gap grow week by week.
 
 **[1:45 – 2:25] Stage 2 Rubric (Real Problem 4 Data)**
-> "Here is the official Problem 4 dataset loaded strictly locally — never pushed to GitHub. We joined dt_master and May 2026 peak loading on dt_loading_key: 1,029 of 1,147 unique keys match, with 4 masking collisions documented honestly. Importantly, maintenance notifications use a separate dt_maint_id hash, so we never fake a join. We model the 329 June-to-September candidates directly from their fault history, recency, and work-note keywords like oil leak, breather, and burnt winding, and export the ranked CSV right here."
+> "Here is the official Problem 4 dataset provided by the hackathon organisers, loaded strictly locally — never pushed to GitHub. We joined dt_master and May 2026 peak loading on dt_loading_key: 1,029 of 1,147 unique keys match, with 4 masking collisions documented honestly. Importantly, maintenance notifications use a separate dt_maint_id hash, so we never fake a join. We model the 329 June-to-September candidates directly from their fault history, recency, and work-note keywords like oil leak, breather, and burnt winding, and export the ranked CSV right here."
 - *Show:* Scroll lightly to the **Work-Notes Risk Signals** and **Top 25 Ranked Candidates**, point at **Download 329 Candidate Ranking CSV**.
 
 **[2:25 – 2:40] Impact**

@@ -1,8 +1,14 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { COPY, type Lang } from '../i18n';
 import type { SecurityStatusResponse } from '../types';
 
-export function SecurityView() {
+interface Props {
+  lang: Lang;
+}
+
+export function SecurityView({ lang }: Props) {
+  const L = COPY[lang].security;
   const [data, setData] = useState<SecurityStatusResponse | null>(null);
   const [error, setError] = useState('');
 
@@ -24,15 +30,12 @@ export function SecurityView() {
     <div>
       <div className="page-header">
         <div>
-          <div className="eyebrow">Defense in Depth · Zero Paid Tools</div>
-          <h1>Security Controls &amp; Audit Log</h1>
-          <p>
-            Every action is authenticated, role-checked, rate-limited, and recorded in a
-            tamper-evident SHA-256 hash-chained log.
-          </p>
+          <div className="eyebrow">{L.eyebrow}</div>
+          <h1>{L.title}</h1>
+          <p>{L.subtitle}</p>
         </div>
         <button className="btn btn-outline" onClick={refresh}>
-          Re-verify Hash Chain
+          {L.verifyBtn}
         </button>
       </div>
 

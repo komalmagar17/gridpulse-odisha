@@ -1,6 +1,12 @@
 import { useState } from 'react';
+import { COPY, type Lang } from '../i18n';
 
-export function ImpactView() {
+interface Props {
+  lang: Lang;
+}
+
+export function ImpactView({ lang }: Props) {
+  const L = COPY[lang].impact;
   const [failuresAvoided, setFailuresAvoided] = useState(5);
   const [repairCostLakh, setRepairCostLakh] = useState(1.0);
   const [avgLoadKw, setAvgLoadKw] = useState(30);
@@ -16,32 +22,29 @@ export function ImpactView() {
     <div>
       <div className="page-header">
         <div>
-          <div className="eyebrow">Potential Impact · Illustrative Calculator</div>
-          <h1>Division Savings &amp; Reliability Estimator</h1>
-          <p>
-            Defaults match our Stage 1 submission examples. Replace with measured Stage 2 DISCOM
-            values for final ROI, IRR, and payback period.
-          </p>
+          <div className="eyebrow">{L.eyebrow}</div>
+          <h1>{L.title}</h1>
+          <p>{L.subtitle}</p>
         </div>
       </div>
 
       <div className="kpi-grid">
         <div className="kpi-card navy">
-          <div className="kpi-label">Money (₹ per year)</div>
+          <div className="kpi-label">{L.money}</div>
           <div className="kpi-value">₹ {moneySavedLakh.toFixed(1)} lakh</div>
           <div className="kpi-note">
             Example: {failuresAvoided} failures avoided at ₹{repairCostLakh.toFixed(1)}L each
           </div>
         </div>
         <div className="kpi-card highlight">
-          <div className="kpi-label">Energy (MWh per year)</div>
+          <div className="kpi-label">{L.energy}</div>
           <div className="kpi-value">{energySavedMwh.toFixed(1)} MWh</div>
           <div className="kpi-note">
             {failuresAvoided} outages × {avgLoadKw} kW × {outageHours} hrs
           </div>
         </div>
         <div className="kpi-card">
-          <div className="kpi-label">Time (hours per week)</div>
+          <div className="kpi-label">{L.time}</div>
           <div className="kpi-value">{crewHoursSavedWeek.toFixed(1)} hrs</div>
           <div className="kpi-note">
             {visitsRedirected} visits redirected × {hoursPerVisit} h each

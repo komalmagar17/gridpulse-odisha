@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { COPY, type Lang } from '../i18n';
 import type { OfficialSummaryResponse, User } from '../types';
 
 interface Props {
   user: User;
+  lang: Lang;
 }
 
 const TABLES = [
@@ -13,7 +15,8 @@ const TABLES = [
   { key: 'candidates', label: 'candidates_329.csv', desc: 'Hidden test candidate names (329 units)' },
 ];
 
-export function Stage2View({ user }: Props) {
+export function Stage2View({ user, lang }: Props) {
+  const L = COPY[lang].stage2;
   const [data, setData] = useState<OfficialSummaryResponse | null>(null);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
@@ -55,16 +58,12 @@ export function Stage2View({ user }: Props) {
     <div>
       <div className="page-header">
         <div>
-          <div className="eyebrow">Appendix 4 · Official Problem 4 Schema</div>
-          <h1>Stage 2 Submission &amp; Join Audit</h1>
-          <p>
-            Exact 3-table schema from the Applicant Guide (<code>dt_master</code>,{' '}
-            <code>dt_peak_loading</code>, <code>maintenance_notifications</code>) with honest join
-            reporting and the <strong>329 candidate ranking</strong> for June–September 2026.
-          </p>
+          <div className="eyebrow">{L.eyebrow}</div>
+          <h1>{L.title}</h1>
+          <p>{L.subtitle}</p>
         </div>
         <a className="btn btn-accent" href="/api/official/export-candidates" download>
-          Download 329 Candidate Ranking CSV
+          {L.downloadBtn}
         </a>
       </div>
 

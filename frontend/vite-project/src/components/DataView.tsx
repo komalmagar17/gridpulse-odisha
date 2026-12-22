@@ -1,14 +1,17 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { COPY, type Lang } from '../i18n';
 import type { MetaResponse, TransformerHistoryPoint, TransformerRow, User } from '../types';
 
 interface Props {
   meta: MetaResponse;
   user: User;
+  lang: Lang;
   onDatasetChanged: () => void;
 }
 
-export function DataView({ meta, user, onDatasetChanged }: Props) {
+export function DataView({ meta, user, lang, onDatasetChanged }: Props) {
+  const L = COPY[lang].data;
   const [search, setSearch] = useState('');
   const [rows, setRows] = useState<TransformerRow[]>([]);
   const [selected, setSelected] = useState<{
@@ -81,11 +84,11 @@ export function DataView({ meta, user, onDatasetChanged }: Props) {
     <div>
       <div className="page-header">
         <div>
-          <div className="eyebrow">Masked Utility Data</div>
-          <h1>Transformers &amp; Safe CSV Upload</h1>
+          <div className="eyebrow">{L.eyebrow}</div>
+          <h1>{L.title}</h1>
           <p>
-            Active dataset: <strong>{meta.source}</strong> · {meta.numTransformers} units ·{' '}
-            {meta.totalRecords.toLocaleString()} weekly records · {meta.totalFailures} real failures.
+            {meta.source} · {meta.numTransformers} units ·{' '}
+            {meta.totalRecords.toLocaleString()} records · {meta.totalFailures} failures
           </p>
         </div>
       </div>

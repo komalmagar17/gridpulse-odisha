@@ -7,7 +7,7 @@ import { ImpactView } from './components/ImpactView';
 import { PlannerView } from './components/PlannerView';
 import { SecurityView } from './components/SecurityView';
 import { Stage2View } from './components/Stage2View';
-import { COPY, type Lang } from './i18n';
+import { COPY, LANG_OPTIONS, type Lang } from './i18n';
 import type { MetaResponse, User } from './types';
 
 type Tab = 'planner' | 'backtest' | 'stage2' | 'data' | 'impact' | 'security';
@@ -49,7 +49,7 @@ export default function App() {
   const [taglineIdx, setTaglineIdx] = useState(0);
   const [lang, setLang] = useState<Lang>(() => {
     const saved = window.localStorage.getItem('gridpulse_lang');
-    return saved === 'or' ? 'or' : 'en';
+    return saved === 'or' || saved === 'hi' ? saved : 'en';
   });
 
   useEffect(() => {
@@ -180,14 +180,18 @@ export default function App() {
 
         <div className="auth-panel">
           <div className="auth-theme-corner" style={{ display: 'flex', gap: 6 }}>
-            <button
-              type="button"
-              className="lang-toggle lang-toggle-light"
-              onClick={() => setLang((l) => (l === 'en' ? 'or' : 'en'))}
-              title="Switch language between English and Odia"
+            <select
+              aria-label="Language"
+              className="theme-select theme-select-light"
+              value={lang}
+              onChange={(e) => setLang(e.target.value as Lang)}
             >
-              {lang === 'en' ? 'ଓଡ଼ିଆ' : 'EN'}
-            </button>
+              {LANG_OPTIONS.map((opt) => (
+                <option key={opt.id} value={opt.id}>
+                  {opt.label}
+                </option>
+              ))}
+            </select>
             <select
               aria-label="Color theme"
               className="theme-select theme-select-light"
@@ -322,14 +326,18 @@ export default function App() {
         </nav>
 
         <div className="user-area">
-          <button
-            type="button"
-            className="lang-toggle"
-            onClick={() => setLang((l) => (l === 'en' ? 'or' : 'en'))}
-            title="Switch language between English and Odia"
+          <select
+            aria-label="Language"
+            className="theme-select"
+            value={lang}
+            onChange={(e) => setLang(e.target.value as Lang)}
           >
-            {lang === 'en' ? 'ଓଡ଼ିଆ' : 'EN'}
-          </button>
+            {LANG_OPTIONS.map((opt) => (
+              <option key={opt.id} value={opt.id}>
+                {opt.label}
+              </option>
+            ))}
+          </select>
           <select
             aria-label="Color theme"
             className="theme-select"
@@ -355,17 +363,17 @@ export default function App() {
         {!meta ? (
           <p style={{ color: 'var(--text-muted)' }}>Loading workspace...</p>
         ) : tab === 'planner' ? (
-          <PlannerView meta={meta} user={user} onModelUpdated={loadMeta} />
+          <PlannerView meta={meta} user={user} lang={lang} onModelUpdated={loadMeta} />
         ) : tab === 'backtest' ? (
-          <BacktestView meta={meta} />
+          <BacktestView meta={meta} lang={lang} />
         ) : tab === 'stage2' ? (
-          <Stage2View user={user} />
+          <Stage2View user={user} lang={lang} />
         ) : tab === 'data' ? (
-          <DataView meta={meta} user={user} onDatasetChanged={loadMeta} />
+          <DataView meta={meta} user={user} lang={lang} onDatasetChanged={loadMeta} />
         ) : tab === 'impact' ? (
-          <ImpactView />
+          <ImpactView lang={lang} />
         ) : (
-          <SecurityView />
+          <SecurityView lang={lang} />
         )}
         </div>
       </main>

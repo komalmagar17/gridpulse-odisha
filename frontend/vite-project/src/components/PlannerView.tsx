@@ -1,14 +1,17 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
+import { COPY, type Lang } from '../i18n';
 import type { MetaResponse, PlanItem, PlannerResponse, User } from '../types';
 
 interface Props {
   meta: MetaResponse;
   user: User;
+  lang: Lang;
   onModelUpdated: () => void;
 }
 
-export function PlannerView({ meta, user, onModelUpdated }: Props) {
+export function PlannerView({ meta, user, lang, onModelUpdated }: Props) {
+  const L = COPY[lang].planner;
   const [week, setWeek] = useState(meta.currentWeek);
   const [topN, setTopN] = useState(meta.topN);
   const [division, setDivision] = useState('All');
@@ -134,12 +137,9 @@ export function PlannerView({ meta, user, onModelUpdated }: Props) {
     <div>
       <div className="page-header">
         <div>
-          <div className="eyebrow">Weekly Maintenance Planner</div>
-          <h1>Inspection Priority List — Week {week}</h1>
-          <p>
-            Ranked by <strong>Risk × Consumers Affected</strong>, with ~1 in 5 slots reserved for
-            little-known units so the model fixes its blind spots.
-          </p>
+          <div className="eyebrow">{L.eyebrow}</div>
+          <h1>{L.title} {week}</h1>
+          <p>{L.subtitle}</p>
         </div>
         <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
           <a
@@ -147,7 +147,7 @@ export function PlannerView({ meta, user, onModelUpdated }: Props) {
             href={`/api/planner/${week}/export?topN=${topN}`}
             download
           >
-            Export Safe CSV
+            {L.exportCsv}
           </a>
           {isEngineer && (
             <button
@@ -155,7 +155,7 @@ export function PlannerView({ meta, user, onModelUpdated }: Props) {
               onClick={handleApproveWeek}
               disabled={busyId === '__bulk__' || !data || data.summary.pendingCount === 0}
             >
-              {busyId === '__bulk__' ? 'Approving...' : 'Approve Entire Week'}
+              {busyId === '__bulk__' ? L.approving : L.approveWeek}
             </button>
           )}
         </div>
@@ -239,29 +239,29 @@ export function PlannerView({ meta, user, onModelUpdated }: Props) {
       {data && (
         <div className="kpi-grid">
           <div className="kpi-card navy">
-            <div className="kpi-label">Visits Planned</div>
+            <div className="kpi-label">{L.visitsPlanned}</div>
             <div className="kpi-value">{data.summary.visitsPlanned}</div>
             <div className="kpi-note">
               {data.season} · {data.summary.totalTransformersInScope} units scored
             </div>
           </div>
           <div className="kpi-card">
-            <div className="kpi-label">Risk Priority Slots</div>
+            <div className="kpi-label">{L.riskSlots}</div>
             <div className="kpi-value">{data.summary.exploitSlots}</div>
             <div className="kpi-note">Top Risk × Impact scores</div>
           </div>
           <div className="kpi-card highlight">
-            <div className="kpi-label">Exploration Slots</div>
+            <div className="kpi-label">{L.exploreSlots}</div>
             <div className="kpi-value">{data.summary.exploreSlots}</div>
             <div className="kpi-note">~1 in 5 for little-known units</div>
           </div>
           <div className="kpi-card">
-            <div className="kpi-label">Consumers Protected</div>
+            <div className="kpi-label">{L.consumersProtected}</div>
             <div className="kpi-value">{data.summary.consumersProtected.toLocaleString()}</div>
             <div className="kpi-note">Est. {data.summary.totalTravelHrs} crew travel hrs</div>
           </div>
           <div className="kpi-card">
-            <div className="kpi-label">Approved / Done</div>
+            <div className="kpi-label">{L.approvedDone}</div>
             <div className="kpi-value">
               {data.summary.approvedCount}/{data.summary.visitsPlanned}
             </div>
@@ -371,7 +371,7 @@ export function PlannerView({ meta, user, onModelUpdated }: Props) {
                                 disabled={busyId === item.transformer_id}
                                 onClick={() => handleStatus(item, 'Approved')}
                               >
-                                Approve
+                                {L.approve}
                               </button>
                             )}
                             <button
@@ -383,7 +383,7 @@ export function PlannerView({ meta, user, onModelUpdated }: Props) {
                                 setOutcome('healthy');
                               }}
                             >
-                              Log Visit
+                              {L.logVisit}
                             </button>
                             {item.status === 'Pending' && (
                               <button
@@ -391,7 +391,7 @@ export function PlannerView({ meta, user, onModelUpdated }: Props) {
                                 disabled={busyId === item.transformer_id}
                                 onClick={() => handleStatus(item, 'Skipped')}
                               >
-                                Skip
+                                {L.skip}
                               </button>
                             )}
                             <button
@@ -400,7 +400,7 @@ export function PlannerView({ meta, user, onModelUpdated }: Props) {
                               onClick={() => handleFlag(item)}
                               title="Report a questionable prediction"
                             >
-                              Flag
+                              {L.flag}
                             </button>
                           </div>
                         </td>

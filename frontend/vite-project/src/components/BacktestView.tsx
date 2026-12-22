@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { COPY, type Lang } from '../i18n';
 import type { BacktestResponse, MetaResponse } from '../types';
 
 interface Props {
   meta: MetaResponse;
+  lang: Lang;
 }
 
 const FEATURE_LABELS: Record<string, string> = {
@@ -19,7 +21,8 @@ const FEATURE_LABELS: Record<string, string> = {
   is_monsoon: 'Monsoon season flag',
 };
 
-export function BacktestView({ meta }: Props) {
+export function BacktestView({ meta, lang }: Props) {
+  const L = COPY[lang].backtest;
   const [splitWeek, setSplitWeek] = useState(meta.splitWeek);
   const [topN, setTopN] = useState(meta.topN);
   const [data, setData] = useState<BacktestResponse | null>(null);
@@ -83,12 +86,9 @@ export function BacktestView({ meta }: Props) {
     <div>
       <div className="page-header">
         <div>
-          <div className="eyebrow">Temporal Validation · Unseen Months</div>
-          <h1>Model vs Oldest-First Baseline</h1>
-          <p>
-            Strict time split: train only on earlier weeks, then replay weekly plans on later weeks
-            the model has never seen.
-          </p>
+          <div className="eyebrow">{L.eyebrow}</div>
+          <h1>{L.title}</h1>
+          <p>{L.subtitle}</p>
         </div>
       </div>
 
@@ -127,26 +127,26 @@ export function BacktestView({ meta }: Props) {
         <>
           <div className="kpi-grid">
             <div className="kpi-card navy">
-              <div className="kpi-label">GBM Failures Caught</div>
+              <div className="kpi-label">{L.gbmCaught}</div>
               <div className="kpi-value">
                 {data.gbmFailuresCaught} / {data.totalTestFailures}
               </div>
               <div className="kpi-note">{data.gbmHitRatePct}% hit rate on unseen weeks</div>
             </div>
             <div className="kpi-card">
-              <div className="kpi-label">Oldest-First Baseline</div>
+              <div className="kpi-label">{L.baseCaught}</div>
               <div className="kpi-value">
                 {data.baselineFailuresCaught} / {data.totalTestFailures}
               </div>
               <div className="kpi-note">{data.baselineHitRatePct}% hit rate, same visits</div>
             </div>
             <div className="kpi-card highlight">
-              <div className="kpi-label">Improvement Lift</div>
+              <div className="kpi-label">{L.lift}</div>
               <div className="kpi-value">{data.liftFactor}×</div>
               <div className="kpi-note">More real failures caught per crew visit</div>
             </div>
             <div className="kpi-card">
-              <div className="kpi-label">Consumers Spared Outage</div>
+              <div className="kpi-label">{L.spared}</div>
               <div className="kpi-value">{data.gbmConsumersProtected.toLocaleString()}</div>
               <div className="kpi-note">
                 vs {data.baselineConsumersProtected.toLocaleString()} baseline

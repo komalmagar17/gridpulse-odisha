@@ -176,10 +176,11 @@ button, input, select, textarea {
 .auth-hero {
   background: linear-gradient(160deg, var(--hero-grad-a) 0%, var(--hero-grad-b) 100%);
   color: #f8fafc;
-  padding: 48px 56px;
+  padding: 36px 48px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
+  gap: 24px;
   border-right: 1px solid var(--border);
 }
 

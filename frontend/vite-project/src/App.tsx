@@ -12,10 +12,10 @@ type Tab = 'planner' | 'backtest' | 'stage2' | 'data' | 'impact' | 'security';
 type ThemeId = 'odisha' | 'forest' | 'night' | 'daylight';
 
 const THEMES: Array<{ id: ThemeId; label: string }> = [
-  { id: 'odisha', label: 'Odisha Slate' },
-  { id: 'forest', label: 'Forest Substation' },
-  { id: 'night', label: 'Control Room Dark' },
-  { id: 'daylight', label: 'Daylight Field' },
+  { id: 'odisha', label: 'Paper' },
+  { id: 'forest', label: 'Sage' },
+  { id: 'night', label: 'Night' },
+  { id: 'daylight', label: 'Crisp' },
 ];
 
 export default function App() {
@@ -23,6 +23,7 @@ export default function App() {
   const [authChecked, setAuthChecked] = useState(false);
   const [meta, setMeta] = useState<MetaResponse | null>(null);
   const [tab, setTab] = useState<Tab>('planner');
+  const [showPassword, setShowPassword] = useState(false);
   const [theme, setTheme] = useState<ThemeId>(() => {
     const saved = window.localStorage.getItem('gridpulse_theme') as ThemeId | null;
     return saved && THEMES.some((t) => t.id === saved) ? saved : 'odisha';
@@ -174,14 +175,24 @@ export default function App() {
               </div>
               <div className="field">
                 <label htmlFor="login-pass">Password</label>
-                <input
-                  id="login-pass"
-                  type="password"
-                  autoComplete="current-password"
-                  required
-                  value={password}
-                  onChange={(e) => setPassword(e.target.value)}
-                />
+                <div style={{ display: 'flex', gap: 6 }}>
+                  <input
+                    id="login-pass"
+                    type={showPassword ? 'text' : 'password'}
+                    autoComplete="current-password"
+                    required
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    style={{ flex: 1 }}
+                  />
+                  <button
+                    type="button"
+                    className="btn btn-outline btn-sm"
+                    onClick={() => setShowPassword((s) => !s)}
+                  >
+                    {showPassword ? 'Hide' : 'Show'}
+                  </button>
+                </div>
               </div>
               <button
                 type="submit"

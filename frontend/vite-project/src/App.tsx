@@ -9,12 +9,29 @@ import { Stage2View } from './components/Stage2View';
 import type { MetaResponse, User } from './types';
 
 type Tab = 'planner' | 'backtest' | 'stage2' | 'data' | 'impact' | 'security';
+type ThemeId = 'odisha' | 'forest' | 'night' | 'daylight';
+
+const THEMES: Array<{ id: ThemeId; label: string }> = [
+  { id: 'odisha', label: 'Odisha Slate' },
+  { id: 'forest', label: 'Forest Substation' },
+  { id: 'night', label: 'Control Room Dark' },
+  { id: 'daylight', label: 'Daylight Field' },
+];
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [meta, setMeta] = useState<MetaResponse | null>(null);
   const [tab, setTab] = useState<Tab>('planner');
+  const [theme, setTheme] = useState<ThemeId>(() => {
+    const saved = window.localStorage.getItem('gridpulse_theme') as ThemeId | null;
+    return saved && THEMES.some((t) => t.id === saved) ? saved : 'odisha';
+  });
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+    window.localStorage.setItem('gridpulse_theme', theme);
+  }, [theme]);
 
   // Login form state
   const [username, setUsername] = useState('engineer');
@@ -122,6 +139,20 @@ export default function App() {
         </div>
 
         <div className="auth-panel">
+          <div className="auth-theme-corner">
+            <select
+              aria-label="Color theme"
+              className="theme-select theme-select-light"
+              value={theme}
+              onChange={(e) => setTheme(e.target.value as ThemeId)}
+            >
+              {THEMES.map((t) => (
+                <option key={t.id} value={t.id}>
+                  Theme: {t.label}
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="auth-card">
             <div className="eyebrow">Local Engineer Portal</div>
             <h2>Sign in to GridPulse</h2>
@@ -232,7 +263,19 @@ export default function App() {
         </nav>
 
         <div className="user-area">
-          <span style={{ fontSize: '0.84rem' }}>{user.displayName}</span>
+          <select
+            aria-label="Color theme"
+            className="theme-select"
+            value={theme}
+            onChange={(e) => setTheme(e.target.value as ThemeId)}
+          >
+            {THEMES.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.label}
+              </option>
+            ))}
+          </select>
+          <span style={{ fontSize: '0.82rem' }}>{user.displayName}</span>
           <span className={`role-pill ${user.role}`}>{user.role}</span>
           <button className="btn btn-ghost-light btn-sm" onClick={handleLogout}>
             Sign out

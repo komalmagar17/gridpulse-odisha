@@ -384,6 +384,28 @@ app.patch("/api/planner/:week/:transformerId/status", requireEngineer, mutateLim
   res.json({ ok: true, week, transformerId: txId, record: approvalsByWeek[week][txId] });
 });
 
+app.post("/api/planner/:week/:transformerId/flag", requireAuth, mutateLimiter, (req, res) => {
+  const week = Number(req.params.week);
+  const txId = String(req.params.transformerId).slice(0, 32);
+  const { reason } = req.body || {};
+  const cleanReason = typeof reason === "string" ? reason.trim().slice(0, 240) : "";
+
+  if (!Number.isInteger(week) || week < 1 || cleanReason.length < 3) {
+    return res.status(400).json({ error: "Provide a valid week and a short reason (at least 3 chars)." });
+  }
+
+  const event = appendAudit({
+    actor: req.user.username,
+    role: req.user.role,
+    action: "PREDICTION_FLAGGED",
+    target: `W${week}:${txId}`,
+    details: { reason: cleanReason },
+    ip: req.ip,
+  });
+
+  res.status(201).json({ ok: true, auditSeq: event.seq });
+});
+
 app.post("/api/planner/:week/approve-all", requireEngineer, mutateLimiter, (req, res) => {
   const week = Number(req.params.week);
   const { transformerIds } = req.body || {};

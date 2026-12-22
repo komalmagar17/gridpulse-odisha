@@ -55,6 +55,14 @@ export const api = {
       method: 'PATCH',
       body: JSON.stringify({ status, note }),
     }),
+  flagPrediction: (week: number, transformerId: string, reason: string) =>
+    request<{ ok: boolean; auditSeq: number }>(
+      `/api/planner/${week}/${encodeURIComponent(transformerId)}/flag`,
+      {
+        method: 'POST',
+        body: JSON.stringify({ reason }),
+      }
+    ),
   approveWeek: (week: number, transformerIds: string[]) =>
     request<{ ok: boolean; approvedCount: number }>(`/api/planner/${week}/approve-all`, {
       method: 'POST',

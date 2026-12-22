@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api';
 import { BacktestView } from './components/BacktestView';
+import { CustomCursor } from './components/CustomCursor';
 import { DataView } from './components/DataView';
 import { ImpactView } from './components/ImpactView';
 import { PlannerView } from './components/PlannerView';
@@ -18,12 +19,26 @@ const THEMES: Array<{ id: ThemeId; label: string }> = [
   { id: 'daylight', label: 'Crisp' },
 ];
 
+const HERO_TAGLINES = [
+  '100% Local CPU ML · Zero Third-Party AI APIs',
+  'Risk × Impact Ranking · 1-in-5 Exploration',
+  'Human-Approved Visits · SHA-256 Audit Chain',
+];
+
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
   const [meta, setMeta] = useState<MetaResponse | null>(null);
   const [tab, setTab] = useState<Tab>('planner');
   const [showPassword, setShowPassword] = useState(false);
+  const [taglineIdx, setTaglineIdx] = useState(0);
+
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      setTaglineIdx((i) => (i + 1) % HERO_TAGLINES.length);
+    }, 3400);
+    return () => window.clearInterval(id);
+  }, []);
   const [theme, setTheme] = useState<ThemeId>(() => {
     const saved = window.localStorage.getItem('gridpulse_theme') as ThemeId | null;
     return saved && THEMES.some((t) => t.id === saved) ? saved : 'odisha';
@@ -95,16 +110,25 @@ export default function App() {
   if (!user) {
     return (
       <div className="auth-shell">
+        <CustomCursor />
         <div className="auth-hero">
           <div>
             <div className="eyebrow">Odisha Energy Innovation Hackathon 2027 · Problem 4</div>
-            <h1>Predictive maintenance for Odisha&apos;s distribution transformers</h1>
-            <p>
+            <h1 className="reveal">
+              Predictive maintenance for{' '}
+              <span className="hero-headline-accent">Odisha&apos;s distribution transformers</span>
+            </h1>
+            <div style={{ minHeight: 22, marginBottom: 10 }}>
+              <span key={taglineIdx} className="animated-tagline">
+                {HERO_TAGLINES[taglineIdx]}
+              </span>
+            </div>
+            <p className="reveal reveal-delay-1">
               A weekly planner that tells power engineers which transformers to inspect first —
               and gets smarter after every inspection. Built 100% free with local CPU ML and
               defense-in-depth security.
             </p>
-            <div className="hero-points">
+            <div className="hero-points reveal reveal-delay-2">
               <div className="hero-point">
                 <div className="hero-point-num">1</div>
                 <div>
@@ -225,6 +249,7 @@ export default function App() {
 
   return (
     <div className="app-shell">
+      <CustomCursor />
       <header className="topbar">
         <div className="brand">
           <div className="brand-mark">GP</div>
@@ -295,6 +320,7 @@ export default function App() {
       </header>
 
       <main className="main-content">
+        <div key={tab} className="tab-stage">
         {!meta ? (
           <p style={{ color: 'var(--text-muted)' }}>Loading workspace...</p>
         ) : tab === 'planner' ? (
@@ -310,6 +336,7 @@ export default function App() {
         ) : (
           <SecurityView />
         )}
+        </div>
       </main>
 
       <footer className="app-footer">

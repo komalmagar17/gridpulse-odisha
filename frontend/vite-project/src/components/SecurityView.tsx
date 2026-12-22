@@ -50,6 +50,42 @@ export function SecurityView() {
           </div>
 
           <div className="card">
+            <div className="card-title">Model &amp; Data-Flow Disclosure (Zero Third-Party AI)</div>
+            <div className="sec-grid">
+              <div className="sec-item">
+                <div className="sec-item-head">
+                  <span>Inference Location</span>
+                  <span className="badge badge-approved">ON-DEVICE CPU</span>
+                </div>
+                <div className="sec-item-desc">
+                  All risk scoring and Gradient Boosted Tree training runs locally in Node.js. Zero
+                  prompts, CSV rows, or transformer IDs leave this machine.
+                </div>
+              </div>
+              <div className="sec-item">
+                <div className="sec-item-head">
+                  <span>External AI SDKs / APIs</span>
+                  <span className="badge badge-approved">NONE</span>
+                </div>
+                <div className="sec-item-desc">
+                  No OpenAI, Gemini, Anthropic, or cloud telemetry endpoints are called at runtime.
+                  Every ranking is auditable and repeatable offline.
+                </div>
+              </div>
+              <div className="sec-item">
+                <div className="sec-item-head">
+                  <span>In-App Prediction Flagging</span>
+                  <span className="badge badge-approved">ENABLED</span>
+                </div>
+                <div className="sec-item-desc">
+                  Any signed-in user can flag a questionable ranking inside the Weekly Planner; the
+                  report is appended directly to the SHA-256 audit log.
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="card">
             <div className="card-title">Active Hardening Controls</div>
             <div className="sec-grid">
               {data.controls.map((c) => (

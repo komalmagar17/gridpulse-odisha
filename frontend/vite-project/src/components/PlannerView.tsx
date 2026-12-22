@@ -80,6 +80,24 @@ export function PlannerView({ meta, user, onModelUpdated }: Props) {
     }
   }
 
+  async function handleFlag(item: PlanItem) {
+    const reason = window.prompt(
+      `Flag prediction for ${item.transformer_id} (logged in SHA-256 audit trail). Why does this look wrong?`
+    );
+    if (!reason || reason.trim().length < 3) return;
+    setBusyId(item.transformer_id);
+    setError('');
+    setNotice('');
+    try {
+      const res = await api.flagPrediction(week, item.transformer_id, reason.trim());
+      setNotice(`Flagged ${item.transformer_id} for review (audit entry #${res.auditSeq}).`);
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not flag prediction');
+    } finally {
+      setBusyId(null);
+    }
+  }
+
   async function handleLogInspection(e: React.FormEvent) {
     e.preventDefault();
     if (!inspectItem || !isEngineer) return;
@@ -376,6 +394,14 @@ export function PlannerView({ meta, user, onModelUpdated }: Props) {
                                 Skip
                               </button>
                             )}
+                            <button
+                              className="btn btn-sm btn-outline"
+                              disabled={busyId === item.transformer_id}
+                              onClick={() => handleFlag(item)}
+                              title="Report a questionable prediction"
+                            >
+                              Flag
+                            </button>
                           </div>
                         </td>
                       )}

@@ -5,13 +5,16 @@ interface TrailPoint {
   y: number;
 }
 
+const MAJOR_ANGLES = [0, 45, 90, 135, 180, 225, 270, 315];
+const MINOR_ANGLES = [22.5, 67.5, 112.5, 157.5, 202.5, 247.5, 292.5, 337.5];
+
 /**
- * Custom drafting-reticle cursor with a subtle fading energy ribbon trail.
- * Morphs into corner brackets over interactive targets and emits a click ripple.
+ * Custom Konark Sun Temple Wheel cursor with alternating major/minor spokes,
+ * central lotus hub, subtle trailing ribbon, and click ripple.
  * Disabled on touch devices and respects prefers-reduced-motion.
  */
 export function CustomCursor() {
-  const reticleRef = useRef<HTMLDivElement>(null);
+  const wheelWrapRef = useRef<HTMLDivElement>(null);
   const pathRef = useRef<SVGPathElement>(null);
   const rippleRef = useRef<HTMLDivElement>(null);
   const [enabled, setEnabled] = useState(false);
@@ -26,16 +29,14 @@ export function CustomCursor() {
     let my = window.innerHeight / 2;
     let rx = mx;
     let ry = my;
-    let angle = 0;
+    let spin = 0;
+    let speedBoost = 0;
     let rafId = 0;
-    const trail: TrailPoint[] = Array.from({ length: 10 }, () => ({ x: mx, y: my }));
+    const trail: TrailPoint[] = Array.from({ length: 9 }, () => ({ x: mx, y: my }));
 
     const onMove = (e: MouseEvent) => {
-      const dx = e.clientX - mx;
-      const dy = e.clientY - my;
-      if (Math.hypot(dx, dy) > 1.5) {
-        angle = Math.atan2(dy, dx) * (180 / Math.PI) * 0.12;
-      }
+      const dist = Math.hypot(e.clientX - mx, e.clientY - my);
+      speedBoost = Math.min(4.2, speedBoost + dist * 0.035);
       mx = e.clientX;
       my = e.clientY;
 
@@ -43,11 +44,12 @@ export function CustomCursor() {
       const interactive = Boolean(
         target?.closest('a, button, input, select, textarea, [role="button"], .nav-tab')
       );
-      reticleRef.current?.classList.toggle('is-locked', interactive);
+      wheelWrapRef.current?.classList.toggle('is-locked', interactive);
     };
 
     const onDown = (e: MouseEvent) => {
-      reticleRef.current?.classList.add('is-pressed');
+      speedBoost = Math.min(6, speedBoost + 3);
+      wheelWrapRef.current?.classList.add('is-pressed');
       if (rippleRef.current) {
         rippleRef.current.style.left = `${e.clientX}px`;
         rippleRef.current.style.top = `${e.clientY}px`;
@@ -57,25 +59,26 @@ export function CustomCursor() {
       }
     };
 
-    const onUp = () => reticleRef.current?.classList.remove('is-pressed');
+    const onUp = () => wheelWrapRef.current?.classList.remove('is-pressed');
 
     const onLeave = () => {
-      if (reticleRef.current) reticleRef.current.style.opacity = '0';
+      if (wheelWrapRef.current) wheelWrapRef.current.style.opacity = '0';
       if (pathRef.current) pathRef.current.style.opacity = '0';
     };
 
     const onEnter = () => {
-      if (reticleRef.current) reticleRef.current.style.opacity = '1';
-      if (pathRef.current) pathRef.current.style.opacity = '0.55';
+      if (wheelWrapRef.current) wheelWrapRef.current.style.opacity = '1';
+      if (pathRef.current) pathRef.current.style.opacity = '0.45';
     };
 
     const loop = () => {
-      rx += (mx - rx) * 0.24;
-      ry += (my - ry) * 0.24;
-      angle *= 0.88;
+      rx += (mx - rx) * 0.25;
+      ry += (my - ry) * 0.25;
+      speedBoost *= 0.92;
+      spin = (spin + 0.45 + speedBoost) % 360;
 
-      if (reticleRef.current) {
-        reticleRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) rotate(${angle.toFixed(1)}deg)`;
+      if (wheelWrapRef.current) {
+        wheelWrapRef.current.style.transform = `translate3d(${rx}px, ${ry}px, 0) rotate(${spin.toFixed(1)}deg)`;
       }
 
       trail.unshift({ x: rx, y: ry });
@@ -115,13 +118,45 @@ export function CustomCursor() {
         <path ref={pathRef} className="cursor-ribbon" fill="none" />
       </svg>
       <div ref={rippleRef} className="cursor-ripple" />
-      <div ref={reticleRef} className="cursor-reticle">
-        <span className="cr-corner cr-tl" />
-        <span className="cr-corner cr-tr" />
-        <span className="cr-corner cr-bl" />
-        <span className="cr-corner cr-br" />
-        <span className="cr-axis cr-h" />
-        <span className="cr-axis cr-v" />
+      <div ref={wheelWrapRef} className="cursor-konark">
+        <svg viewBox="0 0 64 64" width="100%" height="100%">
+          {/* Outer carved rim */}
+          <circle cx="32" cy="32" r="29" fill="none" stroke="currentColor" strokeWidth="2.4" />
+          <circle
+            cx="32"
+            cy="32"
+            r="25"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeDasharray="2.5 2.5"
+          />
+          {/* 8 minor delicate spokes */}
+          {MINOR_ANGLES.map((deg) => (
+            <line
+              key={`m-${deg}`}
+              x1="32"
+              y1="32"
+              x2="32"
+              y2="7"
+              stroke="currentColor"
+              strokeWidth="1.1"
+              opacity="0.78"
+              transform={`rotate(${deg} 32 32)`}
+            />
+          ))}
+          {/* 8 major carved diamond spokes */}
+          {MAJOR_ANGLES.map((deg) => (
+            <g key={`M-${deg}`} transform={`rotate(${deg} 32 32)`}>
+              <line x1="32" y1="32" x2="32" y2="5" stroke="currentColor" strokeWidth="2.4" />
+              <polygon points="32,12 34.4,17 32,22 29.6,17" fill="currentColor" />
+              <circle cx="32" cy="7.5" r="1.4" fill="currentColor" />
+            </g>
+          ))}
+          {/* Central lotus medallion hub */}
+          <circle cx="32" cy="32" r="7.5" fill="var(--surface)" stroke="currentColor" strokeWidth="2.2" />
+          <circle cx="32" cy="32" r="3.2" fill="currentColor" />
+        </svg>
       </div>
     </div>
   );

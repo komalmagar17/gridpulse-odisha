@@ -20,27 +20,23 @@ type ThemeId =
   | 'terracotta'
   | 'sakura'
   | 'forest'
-  | 'midnight'
-  | 'night'
   | 'honey'
   | 'daylight';
 
-const THEMES: Array<{ id: ThemeId; label: string }> = [
-  { id: 'odisha', label: 'Paper' },
-  { id: 'matcha', label: 'Matcha' },
-  { id: 'espresso', label: 'Espresso' },
-  { id: 'lavender', label: 'Lavender' },
-  { id: 'coastal', label: 'Coastal' },
-  { id: 'terracotta', label: 'Terracotta' },
-  { id: 'sakura', label: 'Sakura' },
-  { id: 'forest', label: 'Sage' },
-  { id: 'honey', label: 'Honey' },
-  { id: 'daylight', label: 'Crisp' },
-  { id: 'midnight', label: 'Night (Midnight)' },
-  { id: 'night', label: 'Dark (Charcoal)' },
-];
+type ColorMode = 'light' | 'dark';
 
-const DARK_THEMES: Set<ThemeId> = new Set(['midnight', 'night']);
+const THEMES: Array<{ id: ThemeId; label: string }> = [
+  { id: 'odisha', label: 'Paper (Amber)' },
+  { id: 'matcha', label: 'Matcha (Green)' },
+  { id: 'forest', label: 'Sage (Pine)' },
+  { id: 'coastal', label: 'Coastal (Blue)' },
+  { id: 'daylight', label: 'Crisp (Sky)' },
+  { id: 'lavender', label: 'Lavender (Plum)' },
+  { id: 'sakura', label: 'Sakura (Rose)' },
+  { id: 'terracotta', label: 'Terracotta (Clay)' },
+  { id: 'espresso', label: 'Espresso (Brown)' },
+  { id: 'honey', label: 'Honey (Gold)' },
+];
 
 export default function App() {
   const [user, setUser] = useState<User | null>(null);
@@ -49,13 +45,9 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('planner');
   const [showPassword, setShowPassword] = useState(false);
   const [taglineIdx, setTaglineIdx] = useState(0);
-  const [lastLightTheme, setLastLightTheme] = useState<ThemeId>(() => {
-    const saved = window.localStorage.getItem('gridpulse_last_light') as ThemeId | null;
-    return saved && !DARK_THEMES.has(saved) && THEMES.some((t) => t.id === saved) ? saved : 'odisha';
-  });
-  const [lastDarkTheme, setLastDarkTheme] = useState<ThemeId>(() => {
-    const saved = window.localStorage.getItem('gridpulse_last_dark') as ThemeId | null;
-    return saved && DARK_THEMES.has(saved) ? saved : 'night';
+  const [mode, setMode] = useState<ColorMode>(() => {
+    const saved = window.localStorage.getItem('gridpulse_mode');
+    return saved === 'dark' ? 'dark' : 'light';
   });
   const [lang, setLang] = useState<Lang>(() => {
     const saved = window.localStorage.getItem('gridpulse_lang');
@@ -81,18 +73,13 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', theme);
+    document.documentElement.setAttribute('data-mode', mode);
     window.localStorage.setItem('gridpulse_theme', theme);
-    if (DARK_THEMES.has(theme)) {
-      setLastDarkTheme(theme);
-      window.localStorage.setItem('gridpulse_last_dark', theme);
-    } else {
-      setLastLightTheme(theme);
-      window.localStorage.setItem('gridpulse_last_light', theme);
-    }
-  }, [theme]);
+    window.localStorage.setItem('gridpulse_mode', mode);
+  }, [theme, mode]);
 
-  const isDarkMode = DARK_THEMES.has(theme);
-  const toggleDarkLight = () => setTheme(isDarkMode ? lastLightTheme : lastDarkTheme);
+  const isDarkMode = mode === 'dark';
+  const toggleDarkLight = () => setMode((m) => (m === 'dark' ? 'light' : 'dark'));
 
   const SunMoonIcon = () =>
     isDarkMode ? (
